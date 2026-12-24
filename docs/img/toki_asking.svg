@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="궁금해하는 톡이">
+  <path d="M56 8C48 26 14 56 14 88a42 42 0 0 0 84 0C98 56 64 26 56 8z" fill="#CDE2F6" stroke="#2878D8" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="42" cy="86" r="5" fill="#17233A"/><circle cx="70" cy="86" r="5" fill="#17233A"/>
+  <path d="M35 73q6-4 13-1M63 68q8-6 15 0" fill="none" stroke="#17233A" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="56" cy="105" rx="4.5" ry="5.5" fill="#17233A"/>
+  <path d="M91 24q0-11 10-11t10 10q0 7-10 11v6" fill="none" stroke="#2878D8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="101" cy="51" r="3.5" fill="#2878D8"/>
+</svg>

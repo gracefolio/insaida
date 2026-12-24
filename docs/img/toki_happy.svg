@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="기뻐하는 톡이">
+  <path d="M56 8C48 26 14 56 14 88a42 42 0 0 0 84 0C98 56 64 26 56 8z" fill="#CDE2F6" stroke="#2878D8" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M35 87q7-9 14 0M63 87q7-9 14 0" fill="none" stroke="#17233A" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="31" cy="98" rx="6" ry="4" fill="#F7A8B8"/><ellipse cx="81" cy="98" rx="6" ry="4" fill="#F7A8B8"/>
+  <path d="M43 97h26a13 13 0 0 1-26 0z" fill="#17233A"/>
+  <circle cx="98" cy="30" r="7" fill="#fff" stroke="#2878D8" stroke-width="2.5"/>
+  <circle cx="110" cy="13" r="4" fill="#fff" stroke="#2878D8" stroke-width="2.5"/>
+</svg>
