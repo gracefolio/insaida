@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="다독이는 톡이">
+  <path d="M56 8C48 26 14 56 14 88a42 42 0 0 0 84 0C98 56 64 26 56 8z" fill="#CDE2F6" stroke="#2878D8" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M35 85q7 7 14 0M63 85q7 7 14 0" fill="none" stroke="#17233A" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M49 102q7 5 14 0" fill="none" stroke="#17233A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="98" cy="30" r="7" fill="#fff" stroke="#2878D8" stroke-width="2.5"/>
+  <circle cx="110" cy="13" r="4" fill="#fff" stroke="#2878D8" stroke-width="2.5"/>
+</svg>

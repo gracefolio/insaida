@@ -1,0 +1,31 @@
+[theme]
+base = "light"
+primaryColor = "#2878D8"             # 탄산 블루
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F8FE" # 옅은 하늘색
+textColor = "#17233A"                # 짙은 남색
+yellowBackgroundColor = "#FFD84A"    # 레몬: '새 소식' 표시에만 사용
+yellowTextColor = "#17233A"
+baseRadius = "12px"
+baseFontSize = 16
+font = "Pretendard"
+codeFont = "Pretendard"              # 문의 초안도 같은 글꼴로
+headingFontSizes = ["1.8rem", "1.3rem", "1.1rem"]
+
+[[theme.fontFaces]]
+family = "Pretendard"
+url = "app/static/PretendardVariable.woff2"
+weight = "45 920"
+
+[server]
+showEmailPrompt = false   # 첫 실행 때 이메일을 묻지 않음
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"    # 개발용 버튼과 안내창 숨기기
+
+[logger]
+hideWelcomeMessage = true # 화면을 가리는 Streamlit 안내창 막기

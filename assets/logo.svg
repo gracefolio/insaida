@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 40" role="img" aria-label="인사이다">
+  <g transform="translate(2 2) scale(.26)">
+    <path d="M56 8C48 26 14 56 14 88a42 42 0 0 0 84 0C98 56 64 26 56 8z" fill="#CDE2F6" stroke="#2878D8" stroke-width="7"/>
+    <circle cx="43" cy="86" r="6" fill="#17233A"/><circle cx="69" cy="86" r="6" fill="#17233A"/>
+    <path d="M44 100q12 12 24 0" fill="none" stroke="#17233A" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="38" y="28" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="23" font-weight="700" fill="#17233A">인사이다</text>
+</svg>

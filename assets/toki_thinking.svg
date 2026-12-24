@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="생각하는 톡이">
+  <path d="M56 8C48 26 14 56 14 88a42 42 0 0 0 84 0C98 56 64 26 56 8z" fill="#CDE2F6" stroke="#2878D8" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="45" cy="81" r="5" fill="#17233A"/><circle cx="73" cy="81" r="5" fill="#17233A"/>
+  <path d="M50 105h12" fill="none" stroke="#17233A" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="84" cy="26" r="4.5" fill="#2878D8"><animate attributeName="opacity" values=".25;1;.25" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+  <circle cx="98" cy="26" r="4.5" fill="#2878D8"><animate attributeName="opacity" values=".25;1;.25" dur="1.2s" begin="0.2s" repeatCount="indefinite"/></circle>
+  <circle cx="112" cy="26" r="4.5" fill="#2878D8"><animate attributeName="opacity" values=".25;1;.25" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+</svg>
