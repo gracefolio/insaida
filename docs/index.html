@@ -46,21 +46,53 @@ p,li,td{font-size:calc(1.85*var(--u));line-height:1.55}
 nav{position:absolute;right:calc(1.6*var(--u));bottom:calc(.7*var(--u));display:flex;align-items:center;gap:calc(.6*var(--u));z-index:5;font-size:calc(1.2*var(--u));background:#fff;color:var(--gray);border-radius:calc(1*var(--u));padding:0 calc(.6*var(--u))}
 nav button{font:inherit;font-size:calc(1.5*var(--u));border:0;background:none;color:var(--blue);cursor:pointer;padding:calc(.3*var(--u)) calc(.8*var(--u))}
 button:focus-visible,a:focus-visible{outline:3px solid #FFD84A;outline-offset:2px}
+
+/* 물방울 테마 효과 */
+body{background:#0B2A5B}
+.stage{background:#fff}
+.deep{background:linear-gradient(135deg,#0B2A5B,#1C5CB0 55%,#2F8FE0);background-size:180% 180%;animation:sea 12s ease-in-out infinite alternate;color:#fff}
+@keyframes sea{to{background-position:100% 100%}}
+.bub{position:absolute;bottom:-12%;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffffffb0,#ffffff18 60%);animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(calc(-72*var(--u))) translateX(calc(3*var(--u)));opacity:0}}
+section>*:not(.bub){position:relative;z-index:1}
+.on .in{animation:pop .7s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--d,0)*.14s + .1s)}
+@keyframes pop{from{opacity:0;transform:translateY(calc(3*var(--u))) scale(.94)}}
+.float{animation:float 3.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(calc(-1.6*var(--u))) rotate(2deg)}}
+.cover h1{font-size:calc(10*var(--u))}.cover p{font-size:calc(2.8*var(--u))}.cover img{width:calc(31*var(--u));filter:drop-shadow(0 calc(1.6*var(--u)) calc(3*var(--u)) #06204a90)}
+.chat{display:grid;grid-template-columns:1fr 1fr;gap:calc(1.5*var(--u)) calc(3*var(--u))}
+.q{background:#fff;color:var(--ink);border-radius:calc(1.8*var(--u)) calc(1.8*var(--u)) calc(1.8*var(--u)) calc(.3*var(--u));padding:calc(1.3*var(--u)) calc(2*var(--u));font-size:calc(2*var(--u));font-weight:600;justify-self:start}
+.q.r{justify-self:end;background:#CDE2F6;border-radius:calc(1.8*var(--u)) calc(1.8*var(--u)) calc(.3*var(--u)) calc(1.8*var(--u))}
+.q{font-size:calc(2.7*var(--u));padding:calc(1.8*var(--u)) calc(2.6*var(--u))}.chat{row-gap:calc(2.4*var(--u))}
+.deep h2{color:#fff}.deep .small{color:#DCE9FA}
+.pain{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:calc(4*var(--u))}.pain b{font-size:calc(2.3*var(--u));color:#FFD84A;display:block}
+.feat dl>div{border-left:calc(.4*var(--u)) solid var(--mid);padding-left:calc(1.6*var(--u));margin-bottom:calc(2*var(--u))}.feat dd{margin-bottom:0}
+.feat .shot{box-shadow:0 calc(1.2*var(--u)) calc(3.5*var(--u)) #1C5CB035}
+.flow{position:relative}.step{box-shadow:0 calc(.8*var(--u)) calc(2*var(--u)) #1C5CB020}
+.on .step{animation:pop .7s both,glow 6s 1.2s infinite}.step:nth-child(1){animation-delay:.1s,1.2s!important}.step:nth-child(2){animation-delay:.3s,2.7s!important}.step:nth-child(3){animation-delay:.5s,4.2s!important}.step:nth-child(4){animation-delay:.7s,5.7s!important}
+@keyframes glow{0%,24%,100%{border-color:var(--mid);box-shadow:0 calc(.8*var(--u)) calc(2*var(--u)) #1C5CB020}10%{border-color:#FFB800;box-shadow:0 0 calc(3*var(--u)) #FFD84Ab0}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(3*var(--u))}.stats b{font-size:calc(6.4*var(--u));line-height:1.1;color:#FFD84A;font-variant-numeric:tabular-nums}.stats p{font-size:calc(1.8*var(--u))}
+.calc{margin-top:auto;background:#fff;color:var(--ink);border-radius:calc(1.8*var(--u));padding:calc(1.8*var(--u)) calc(2.6*var(--u));display:grid;grid-template-columns:1.15fr 1fr;gap:calc(3.5*var(--u));align-items:center}
+.calc label{display:grid;grid-template-columns:1fr auto;font-size:calc(1.6*var(--u));font-weight:600;margin:calc(.5*var(--u)) 0}.calc input{grid-column:1/3;width:100%;accent-color:var(--mid);height:calc(1.8*var(--u))}
+.save{font-size:calc(5*var(--u));font-weight:800;color:var(--blue);line-height:1.15;font-variant-numeric:tabular-nums}
+.grow{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2.6*var(--u))}.grow div{border-top:calc(.5*var(--u)) solid #FFD84A;background:#ffffff1c;border-radius:0 0 calc(1.4*var(--u)) calc(1.4*var(--u));padding:calc(2*var(--u))}.grow b{display:block;font-size:calc(2.3*var(--u));line-height:1.35;margin-bottom:calc(.8*var(--u))}.grow p{font-size:calc(1.75*var(--u))}
+.end{margin-top:auto;display:flex;align-items:center;gap:calc(2.5*var(--u))}.end img{width:calc(11*var(--u))}.end p{font-size:calc(3*var(--u));font-weight:700;line-height:1.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style></head><body><main class="stage">
 
-<section class="cover on"><div><h1>인사이다</h1><p>사내 규정을 물어보면<br>근거까지 보여주는 HR 챗봇</p><p class="small">Yang Hayoung<br>회사, 규정, 담당자는 모두 시연용 가상 데이터입니다</p></div><img src="img/toki_happy.svg" alt="활짝 웃는 물방울 캐릭터 톡이"></section>
+<section class="cover deep on"><div><h1 class="in">인사이다</h1><p class="in" style="--d:2">사내 규정을 물어보면<br>근거까지 보여주는 HR 챗봇</p><p class="small in" style="--d:4">회사, 규정, 담당자는 모두 시연용 가상 데이터입니다</p></div><div class="in" style="--d:3"><img class="float" src="img/toki_happy.svg" alt="활짝 웃는 물방울 캐릭터 톡이"></div></section>
 
-<section><h2>규정은 있는데, 답을 찾기가 어렵습니다</h2>
-<div class="two"><div class="who"><b>직원</b><p>규정 8개, 조항 44개 중 어디를 봐야 할지 모릅니다. 내 상황에 무엇이 해당되는지도 알기 어렵습니다.</p></div>
-<div class="who"><b>인사팀</b><p>연차, 출장비, 경조사처럼 규정에 이미 있는 질문에 되풀이해 답해야 합니다.</p></div></div>
-<div class="so"><img src="img/toki.svg" alt=""><p>그래서 채팅으로 물으면 바로 답하고, 규정 원문도 함께 보여주는 톡이를 만들었습니다.</p></div></section>
+<section class="deep"><h2 class="in">“이거 어디에 물어봐야 하지?”</h2><div class="chat">
+<div class="q in" style="--d:1">연차가 며칠이에요?</div><div class="q r in" style="--d:2">출장비는 얼마까지 돼요?</div>
+<div class="q in" style="--d:3">곧 결혼하는데 뭘 신청하죠?</div><div class="q r in" style="--d:4">재택은 일주일에 몇 번이에요?</div></div>
+<div class="pain in" style="--d:6"><div><b>직원</b><p>규정 8개, 조항 44개 중 어디를 봐야 할지 모릅니다.</p></div><div><b>인사팀</b><p>규정에 이미 있는 질문에 되풀이해 답해야 합니다.</p></div></div></section>
 
-<section><h2>톡이는 네 가지를 합니다</h2><div class="feat"><dl>
-<dt>상황에 맞는 규정을 모읍니다</dt><dd>“아내가 곧 출산해요” 한마디로 휴가, 휴직, 신청 기한을 정리</dd>
-<dt>근거 원문을 옆에 보여줍니다</dt><dd>답이 맞는지 그 자리에서 확인</dd>
-<dt>계산은 코드가 합니다</dt><dd>출장비, 연차, 복지포인트. 값이 빠지면 되묻기</dd>
-<dt>모르면 추측하지 않습니다</dt><dd>담당자와 문의 초안을 안내. 개인정보는 거절</dd></dl>
-<img class="shot" src="img/birth_zoom.png" alt="출산을 앞둔 직원에게 관련 규정을 모아 안내한 화면"></div></section>
+<section><h2 class="in">톡이에게 물어보면 됩니다</h2><div class="feat"><dl>
+<div class="in" style="--d:1"><dt>상황에 맞는 규정을 모읍니다</dt><dd>“아내가 곧 출산해요” 한마디면 정리 끝</dd></div>
+<div class="in" style="--d:2"><dt>근거 원문을 옆에 보여줍니다</dt><dd>답이 맞는지 그 자리에서 확인</dd></div>
+<div class="in" style="--d:3"><dt>계산은 코드가 합니다</dt><dd>출장비, 연차, 복지포인트</dd></div>
+<div class="in" style="--d:4"><dt>모르면 추측하지 않습니다</dt><dd>담당자와 문의 초안을 안내</dd></div></dl>
+<img class="shot in" style="--d:3" src="img/birth_zoom.png" alt="출산을 앞둔 직원에게 관련 규정을 모아 안내한 화면"></div></section>
 
 <section><h2>AI가 이해하고, 코드가 확인합니다</h2><div class="flow">
 <div class="step"><div class="tag">코드</div><b>고충 확인</b><p>괴롭힘 같은 말이 있으면 AI에 보내지 않고 담당자 안내</p></div>
@@ -78,29 +110,38 @@ button:focus-visible,a:focus-visible{outline:3px solid #FFD84A;outline-offset:2p
 <div class="live"><iframe id="app" title="인사이다 실제 서비스" allow="clipboard-write; clipboard-read"></iframe>
 <div class="backup" id="backup"><img class="shot" src="img/birth.png" alt="출산 안내 화면"><img class="shot" src="img/ans_now.png" alt="출장비 계산 화면"><img class="shot" src="img/contact.png" alt="승진 담당자 안내 화면"></div></div></section>
 
-<section><h2>써 보고, 틀린 이유를 찾아 고쳤습니다</h2><div class="ba">
-<div><img class="shot" src="img/home_a.png" alt="처음 홈 화면"><p><b>처음</b> 질문창이 맨 아래에 있었습니다</p></div>
-<div><img class="shot" src="img/home_now.png" alt="지금 홈 화면"><p><b>지금</b> 들어오자마자 질문할 수 있습니다</p></div></div>
-<div class="fix"><div class="num">28 → 30</div><div><p>테스트 질문 30개의 정답 수. 자격 조건을 빠뜨린 원인을 찾아 결론과 조건을 나눠 쓰게 고쳤습니다.</p>
-<p class="small">고친 뒤 같은 질문으로 다시 시험한 결과입니다. 가장 최근 실행은 29개이며, 1개는 AI 서버 연결 오류입니다.</p></div></div></section>
+<section class="deep"><h2 class="in">찾는 시간은 줄고, 답은 바로 나옵니다</h2><div class="stats">
+<div class="in" style="--d:1"><b><span data-n="2.5">2.5</span>초</b><p>질문 하나에 답하는 시간<br>(테스트 30개의 중앙값)</p></div>
+<div class="in" style="--d:2"><b><span data-n="44">44</span>개 조항</b><p>직접 뒤지지 않고<br>질문 한 번으로 검색</p></div>
+<div class="in" style="--d:3"><b><span data-n="29">29</span>/30</b><p>테스트 질문 정답 수<br>(개발하며 쓴 질문 기준)</p></div></div>
+<div class="calc in" style="--d:5"><div><label>한 달 규정 문의 <span id="o1"></span><input id="r1" type="range" min="20" max="500" step="10" value="100"></label>
+<label>문의 1건에 쓰는 시간 <span id="o2"></span><input id="r2" type="range" min="3" max="30" value="10"></label>
+<label>톡이가 대신 답하는 비율 <span id="o3"></span><input id="r3" type="range" min="10" max="90" step="10" value="50"></label></div>
+<div><p>인사팀이 아끼는 시간</p><div class="save">월 <span id="save"></span>시간</div><p class="small" style="color:var(--gray)">실제 측정값이 아닌 가정 계산입니다. 막대를 움직여 우리 회사 값을 넣어보세요.</p></div></div></section>
 
-<section><h2>아직 부족한 점과 다음 계획</h2><ul class="next">
-<li>상황 안내는 같은 질문에도 항목이 조금씩 달라집니다. 새 질문으로 정확도를 다시 재겠습니다.</li>
-<li>지금은 무료 AI를 써서 하루 500회까지 쓸 수 있습니다. 실제 회사에서는 유료 사용과 보안 검토가 필요합니다.</li>
-<li>답하지 못한 질문을 모아, 인사팀이 규정의 빈틈을 채우는 자료로 키우겠습니다.</li></ul>
-<div class="faces"><img src="img/toki.svg" alt=""><img src="img/toki_thinking.svg" alt=""><img src="img/toki_asking.svg" alt=""><img src="img/toki_care.svg" alt=""><img src="img/toki_happy.svg" alt=""><p>들어주셔서 고맙습니다</p></div></section>
+<section class="deep"><h2 class="in">HR에서 시작해, 회사 전체의 안내 창구로</h2><div class="grow">
+<div class="in" style="--d:1"><b>사내 메신저 연결</b><p>쓰던 메신저에서 바로 묻고 답을 받습니다.</p></div>
+<div class="in" style="--d:2"><b>규정의 빈틈 발견</b><p>답하지 못한 질문을 모아 인사팀이 규정을 보완합니다.</p></div>
+<div class="in" style="--d:3"><b>다른 부서로 확장</b><p>총무, 보안, IT 규정까지 같은 방식으로 안내합니다.</p></div></div>
+<div class="end in" style="--d:5"><img class="float" src="img/toki_happy.svg" alt=""><p>규정이 궁금할 때,<br>이제 톡이에게 물어보세요.</p></div></section>
 
 <nav aria-label="슬라이드 이동"><button id="prev" aria-label="이전">←</button><span id="page"></span><button id="next" aria-label="다음">→</button></nav></main>
 <script>
 const S=[...document.querySelectorAll('section')],$=i=>document.getElementById(i);let n=0;
-const go=i=>{n=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===n));$('page').textContent=`${n+1} / ${S.length}`;try{history.replaceState(null,'','#'+(n+1))}catch{}};
-addEventListener('keydown',e=>{if(e.target.closest('button,a')&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(n+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(n-1)}});
-document.querySelector('.stage').addEventListener('click',e=>{if(!e.target.closest('button,a,.demo'))go(n+1)});
+const go=i=>{n=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===n));count(S[n]);$('page').textContent=`${n+1} / ${S.length}`;try{history.replaceState(null,'','#'+(n+1))}catch{}};
+addEventListener('keydown',e=>{if(e.target.matches('input')&&e.key.startsWith('Arrow'))return;if(e.target.closest('button,a,input')&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(n+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(n-1)}});
+document.querySelector('.stage').addEventListener('click',e=>{if(!e.target.closest('button,a,.demo,.calc'))go(n+1)});
 $('prev').onclick=()=>go(n-1);$('next').onclick=()=>go(n+1);
 const backup=on=>{$('backup').classList.toggle('on',on);$('toggle').textContent=on?'실제 서비스':'예비 화면'};
 $('toggle').onclick=()=>backup(!$('backup').classList.contains('on'));
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.q);$('msg').textContent='복사됨. 입력창에 Ctrl+V'}catch{$('msg').textContent=b.dataset.q}});
 // 게시판 안의 제한된 화면에서는 서비스가 열리지 않으므로 예비 화면을 보여준다
 if(window.origin==='null')backup(true);else $('app').src='https://insaida.streamlit.app/~/+/?embed=true';
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('.deep').forEach(s=>{for(let i=0;i<14;i++){const b=document.createElement('i'),z=1.5+(i*37%50)/10;b.className='bub';b.style.cssText=`left:${(i*61)%100}%;width:calc(${z}*var(--u));height:calc(${z}*var(--u));animation-duration:${9+i%6*2}s;animation-delay:-${i*1.7}s`;s.prepend(b)}});
+const count=s=>{if(!calm)s.querySelectorAll('[data-n]').forEach(e=>{const t=+e.dataset.n,d=t%1?1:0,a=performance.now();const f=x=>{const k=Math.min(1,(x-a)/1100);e.textContent=(t*(1-(1-k)**3)).toFixed(d);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
+const calc=()=>{const [a,b,c]=[1,2,3].map(i=>+$('r'+i).value);$('o1').textContent=a+'건';$('o2').textContent=b+'분';$('o3').textContent=c+'%';$('save').textContent=(a*b*c/6000).toFixed(1)};
+[1,2,3].forEach(i=>$('r'+i).oninput=calc);calc();
 go((parseInt(location.hash.slice(1))||1)-1);
 </script></body></html>

@@ -1,6 +1,6 @@
 # 인사이다
 
-**[서비스 열기](https://insaida.streamlit.app)** · **[발표자료](https://gracefolio.github.io/insaida/)** · **[데모 영상](https://github.com/gracefolio/insaida/releases/download/demo/demo.webm)**
+**[서비스 열기](https://insaida.streamlit.app)** · **[발표자료](https://gracefolio.github.io/insaida/)** · **[데모 영상](https://gracefolio.github.io/insaida/demo.mp4)**
 
 사내 규정을 근거로 답하는 HR 챗봇입니다. 캐릭터 **톡이**가 규정에서 답을 찾아 근거 조항과 함께 보여주고, 규정에 없는 내용은 추측하지 않고 담당자를 안내합니다.
 
