@@ -4,15 +4,18 @@
 """
 
 import json
-from datetime import date
+from datetime import date, timedelta
+from itertools import groupby
 from pathlib import Path
 
 import streamlit as st
 
+import applications
 import records
 from chatbot import ANSWERED, ASK, NOT_FOUND
 from contacts import CONTACTS, draft
 from news import NEWS
+from planner import Planner, add_months, full_months, now, to_calendar
 from regulations import load_regulations
 from service import QUICK_QUESTIONS, ask, plain, rate
 
@@ -32,7 +35,7 @@ h1, h2, h3, p, li {word-break: keep-all !important; overflow-wrap: anywhere}
 .st-key-hero .stButton button {background: transparent; border-color: rgba(255,255,255,.55)}
 .st-key-hero .stButton button:hover {background: rgba(255,255,255,.14); border-color: #fff}
 .st-key-hero .stButton button:focus-visible {outline: 3px solid #FFD84A; outline-offset: 2px}
-[class*="st-key-news_"], [class*="st-key-faq_"] {border-top: 1px solid #D3DEEC; padding-top: .9rem}
+[class*="st-key-news_"], [class*="st-key-faq_"], [class*="st-key-event_"] {border-top: 1px solid #D3DEEC; padding-top: .9rem}
 
 /* 상담: 질문은 오른쪽 말풍선, 답은 결론을 크게 */
 [class*="st-key-question_"] {background: #E1EEFC; border-radius: 18px 18px 4px 18px; padding: .7rem 1.1rem;
@@ -86,6 +89,15 @@ def show_home():
             for question in QUICK_QUESTIONS.values():
                 if st.button(question):
                     go_chat(question)
+
+    st.subheader("바로 할 수 있어요")
+    for column, page, text in zip(st.columns(2, gap="large"), (PLAN, APPLY),
+                                  ("입사일을 넣으면 앞으로 1년 동안 챙길 날짜를 알려드려요.",
+                                   "날짜만 고르면 규정에 맞는지 확인하고 신청 문구를 써드려요.")):
+        with column, st.container(key=f"go_{page.url_path}", border=True, gap="small"):
+            st.write(text)
+            if st.button(page.title, icon=page.icon, key=f"open_{page.url_path}"):
+                st.switch_page(page)
 
     st.subheader("바뀐 노동법")
     for start in range(0, len(NEWS), 2):
@@ -163,10 +175,26 @@ def show_message(index, message):
                 for a in message["articles"]:
                     st.button(f"근거 {a.label}", key=f"basis_{index}_{a.number}", icon=":material/description:",
                               on_click=pick_basis, args=(index, a.number))
+        if message.get("forms"):
+            with st.container(horizontal=True):
+                for kind in message["forms"][:3]:
+                    if st.button(f"{kind} 신청 초안 쓰기", key=f"form_{index}_{kind}", icon=":material/edit_note:",
+                                 type="tertiary"):
+                        open_form(kind, message.get("trip"))
         if message.get("contact"):
             show_contact(message["contact"], message["draft"])
         if message.get("record"):
             show_rating(index, message)
+
+
+def open_form(kind, trip=None):
+    """신청 초안 화면으로 간다. 출장비를 물었다면 직급과 기간을 미리 채운다."""
+    st.session_state["form_kind"] = kind
+    if kind == applications.TRIP and trip:
+        start = next_workday()
+        nights = trip["nights"] if trip["nights"] is not None else (trip["days"] or 1) - 1
+        st.session_state.update(trip_rank=trip["rank"], trip_start=start, trip_end=start + timedelta(days=nights))
+    st.switch_page(APPLY)
 
 
 def show_basis(messages):
@@ -223,6 +251,143 @@ def show_chat():
                     unsafe_allow_javascript=True)
     with right:
         show_basis(messages)
+
+
+# ── 내 일정표 ────────────────────────────────────────────────────────
+
+def show_rules(articles, key):
+    """근거 조항을 누르면 원문을 보여준다."""
+    with st.container(horizontal=True):
+        for article in articles:
+            with st.popover(f"근거 {article.label}", icon=":material/description:", type="tertiary", key=f"{key}_{article.number}"):
+                st.markdown(f"**{article.label}**  \n{plain(article.text)}")
+
+
+def event_date(event):
+    if event.whole_month:
+        return f"{event.start.month}월 중"
+    first = f"{event.start.month}월 {event.start.day}일"
+    return f"{first} ~ {event.end.month}월 {event.end.day}일" if event.end else first
+
+
+def show_plan():
+    st.title("내 일정표")
+    st.caption("입사일은 저장하지 않고 AI에도 보내지 않아요. 시연용 가상 규정으로 계산한 날짜예요.")
+    today = now().date()
+    with st.container(width=280):
+        hired = st.date_input("입사일", value=None, min_value=date(1970, 1, 1), max_value=today, format="YYYY.MM.DD",
+                              key="hired", persist_state="session")
+    if not hired:
+        st.write("입사일을 고르면 연차, 휴가, 복지포인트 날짜를 한 번에 정리해 드려요.")
+        return
+
+    planner = Planner(load_regulations())
+    served, events = full_months(hired, today), planner.events(hired, today)
+    years, months = divmod(served, 12)
+    st.subheader("근속 " + (" ".join([f"{years}년"] * bool(years) + [f"{months}개월"] * bool(months)) or "1개월 미만"))
+    if leave := planner.leave(served):
+        st.markdown(leave.answer)
+        st.caption("입사일을 기준으로 계산했어요. 연차를 회계연도 기준으로 주는지는 규정에 없어요. "
+                   "이미 쓴 연차는 알 수 없으니 담당자에게 확인하세요.")
+    st.download_button("캘린더 파일로 저장", to_calendar(events, now()), file_name="인사이다_일정.ics", mime="text/calendar",
+                       icon=":material/calendar_add_on:", on_click="ignore",
+                       help="휴대폰이나 구글 캘린더에서 열면 일정이 추가돼요.")
+
+    # 이미 시작한 일정은 이번 달에 보여준다
+    number = 0
+    for (year, month), group in groupby(events, key=lambda e: max((e.start.year, e.start.month), (today.year, today.month))):
+        st.subheader(f"{year}년 {month}월")
+        for event in group:
+            with st.container(key=f"event_{number}", gap="small"):
+                when, what = st.columns([1, 3.4], gap="medium")
+                when.markdown(f"**{plain(event_date(event))}**")
+                with what:
+                    st.markdown(f"**{event.title}**")
+                    st.markdown("\n".join(f"- {plain(d)}" for d in event.details) if len(event.details) > 1
+                                else plain(event.details[0]))
+                    show_rules(event.articles, f"why_{number}")
+            number += 1
+
+
+# ── 신청 초안 ────────────────────────────────────────────────────────
+
+def next_workday():
+    """내일부터 가장 가까운 평일"""
+    day = now().date() + timedelta(days=1)
+    return day + timedelta(days=max(7 - day.weekday(), 0) if day.weekday() > 4 else 0)
+
+
+def pick_day(label, key, default, **options):
+    st.session_state.setdefault(key, default)
+    # 날짜를 지우면 기본 날짜로 초안을 쓴다
+    return st.date_input(label, format="YYYY.MM.DD", key=key, persist_state="session", **options) or default
+
+
+def pick_period(prefix, start, end):
+    first, last = st.columns(2)
+    with first:
+        begin = pick_day("시작하는 날", f"{prefix}_start", start)
+    with last:
+        return {"start": begin, "end": pick_day("끝나는 날", f"{prefix}_end", end)}
+
+
+def form_values(kind, forms):
+    """종류마다 필요한 값만 묻는다."""
+    today = now().date()
+    soon = next_workday()
+    if kind == applications.LEAVE:
+        unit = st.segmented_control("종류", ["하루", "오전 반차", "오후 반차"], default="하루", required=True, key="leave_unit",
+                                    persist_state="session", format_func=lambda u: "하루 이상" if u == "하루" else u)
+        if unit == "하루":
+            return {"unit": unit, **pick_period("leave", soon, soon)}
+        return {"unit": unit, "start": pick_day("날짜", "leave_start", soon)}
+    if kind == applications.REMOTE:
+        return {"start": pick_day("날짜", "remote_start", soon), "hired": st.session_state.get("hired"),
+                "memo": st.text_input("할 일", placeholder="예: 월간 보고서 작성", max_chars=100, key="remote_memo")}
+    if kind == applications.TRIP:
+        rank = st.segmented_control("직급", forms.ranks(), key="trip_rank", persist_state="session")
+        period = pick_period("trip", soon, soon + timedelta(days=1))
+        return {"rank": rank, **period, "place": st.text_input("출장지", placeholder="예: 부산", max_chars=50, key="trip_place"),
+                "memo": st.text_input("목적", placeholder="예: 거래처 회의", max_chars=100, key="trip_memo")}
+    if kind == applications.SUMMER:
+        first, last = forms.summer_months()
+        start = soon if first <= soon.month <= last else date(soon.year + (soon.month > last), first, 1)
+        return pick_period("summer", start, start)
+    if kind == applications.SHIFT:
+        months = [add_months(today.replace(day=1), n) for n in (1, 2, 3)]
+        return {"month": st.segmented_control("적용할 달", months, default=months[0], required=True, key="shift_month",
+                                              format_func=lambda m: f"{m.year}년 {m.month}월"),
+                "time": st.segmented_control("출근 시각", forms.shift_times(), default=forms.shift_times()[0], required=True,
+                                             key="shift_time", format_func=lambda t: f"{t:%H:%M}")}
+    if kind == applications.PARENTAL:
+        start = today + timedelta(days=45)
+        return pick_period("parental", start, add_months(start, 12) - timedelta(days=1))
+    return {"event": st.selectbox("사유", list(forms.family_events()), key="family_event", persist_state="session"),
+            "start": pick_day("휴가를 시작하는 날", "family_start", soon)}
+
+
+def show_apply():
+    st.title("신청 초안")
+    st.caption("문구만 써드려요. 실제로 신청하거나 보내지 않고, 입력한 내용은 저장하거나 AI에 보내지 않아요.")
+    forms = applications.Applications(load_regulations())
+    left, right = st.columns([1, 1.15], gap="large")
+    with left:
+        kind = st.selectbox("무엇을 신청하세요?", applications.KINDS, key="form_kind", persist_state="session")
+        draft = forms.write(kind, form_values(kind, forms), now())
+    with right:
+        if draft.problems:
+            st.warning("\n".join(f"- {plain(p)}" for p in draft.problems), title="규정과 맞는지 확인하세요",
+                       icon=":material/warning:")
+        if draft.text:
+            st.caption("오른쪽 위 버튼으로 복사한 뒤 [ ] 부분을 채워 주세요.")
+            st.code(draft.text, language=None, wrap_lines=True)
+        if draft.steps:
+            st.markdown("**계산식**\n" + "\n".join(f"- {step}" for step in draft.steps))
+        if draft.notes:
+            st.markdown("**함께 확인하세요**\n" + "\n".join(f"- {plain(n)}" for n in draft.notes))
+        show_rules(draft.articles, "apply")
+        contact = CONTACTS[applications.OWNERS[kind]]
+        st.caption(f"궁금한 점은 {contact.name}(내선 {contact.extension})에게 문의하세요. 담당자는 가상 정보예요.")
 
 
 # ── 자주 묻는 질문 ───────────────────────────────────────────────────
@@ -288,10 +453,12 @@ def show_library():
 
 HOME = st.Page(show_home, title="홈", icon=":material/home:", default=True)
 CHAT = st.Page(show_chat, title="상담", icon=":material/chat:", url_path="chat")
+PLAN = st.Page(show_plan, title="내 일정표", icon=":material/calendar_month:", url_path="plan")
+APPLY = st.Page(show_apply, title="신청 초안", icon=":material/edit_note:", url_path="apply")
 FAQ = st.Page(show_faq, title="자주 묻는 질문", icon=":material/help:", url_path="faq")
 LIBRARY = st.Page(show_library, title="규정 자료실", icon=":material/folder_open:", url_path="library")
 
 st.set_page_config(page_title="인사이다", page_icon=TOKI, layout="wide")
 st.html(STYLE)
 st.logo(str(ASSETS / "logo.svg"), size="large")
-st.navigation([HOME, CHAT, FAQ, LIBRARY], position="top").run()
+st.navigation([HOME, CHAT, PLAN, APPLY, FAQ, LIBRARY], position="top").run()

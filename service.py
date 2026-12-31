@@ -3,6 +3,7 @@
 import streamlit as st
 
 import records
+from applications import BY_ARTICLE
 from chatbot import ANSWERED, APPROVAL, ASK, CALCULATION, CHAT, GRIEVANCE, NOT_FOUND, PRIVACY, build_chatbot
 from contacts import CONTACTS, draft
 from gemini import CONNECTION_ERRORS, MissingKeyError
@@ -119,6 +120,9 @@ def ask(question):
         "contact": contact,
         "draft": draft(contact, " / ".join(asked)) if contact else "",
         "record": record,
+        # 답의 근거 조항으로 바로 쓸 수 있는 신청 초안과, 출장 질문에서 이미 읽은 값
+        "forms": list(dict.fromkeys(BY_ARTICLE[a.title] for a in result["articles"] if a.title in BY_ARTICLE)),
+        "trip": result.get("calculation") if result.get("steps") else None,
         "backup": None if contact or not record else (CONTACTS[result["topic"]], " / ".join(asked)),
     }
 
