@@ -99,7 +99,7 @@ def show_home():
             if st.button(page.title, icon=page.icon, key=f"open_{page.url_path}"):
                 st.switch_page(page)
 
-    st.subheader("바뀐 노동법")
+    st.subheader("노동법 업데이트")
     for start in range(0, len(NEWS), 2):
         for offset, column in enumerate(st.columns(2, gap="large")):
             if start + offset < len(NEWS):
@@ -253,7 +253,7 @@ def show_chat():
         show_basis(messages)
 
 
-# ── 내 일정표 ────────────────────────────────────────────────────────
+# ── 인사 캘린더 ────────────────────────────────────────────────────────
 
 def show_rules(articles, key):
     """근거 조항을 누르면 원문을 보여준다."""
@@ -271,7 +271,7 @@ def event_date(event):
 
 
 def show_plan():
-    st.title("내 일정표")
+    st.title("인사 캘린더")
     st.caption("입사일은 저장하지 않고 AI에도 보내지 않아요. 시연용 가상 규정으로 계산한 날짜예요.")
     today = now().date()
     with st.container(width=280):
@@ -343,7 +343,7 @@ def form_values(kind, forms):
         return {"unit": unit, "start": pick_day("날짜", "leave_start", soon)}
     if kind == applications.REMOTE:
         return {"start": pick_day("날짜", "remote_start", soon), "hired": st.session_state.get("hired"),
-                "memo": st.text_input("할 일", placeholder="예: 월간 보고서 작성", max_chars=100, key="remote_memo")}
+                "memo": st.text_input("사유", placeholder="예: 보고서 집중 작성", max_chars=100, key="remote_memo")}
     if kind == applications.TRIP:
         rank = st.segmented_control("직급", forms.ranks(), key="trip_rank", persist_state="session")
         period = pick_period("trip", soon, soon + timedelta(days=1))
@@ -453,7 +453,7 @@ def show_library():
 
 HOME = st.Page(show_home, title="홈", icon=":material/home:", default=True)
 CHAT = st.Page(show_chat, title="상담", icon=":material/chat:", url_path="chat")
-PLAN = st.Page(show_plan, title="내 일정표", icon=":material/calendar_month:", url_path="plan")
+PLAN = st.Page(show_plan, title="인사 캘린더", icon=":material/calendar_month:", url_path="plan")
 APPLY = st.Page(show_apply, title="신청 초안", icon=":material/edit_note:", url_path="apply")
 FAQ = st.Page(show_faq, title="자주 묻는 질문", icon=":material/help:", url_path="faq")
 LIBRARY = st.Page(show_library, title="규정 자료실", icon=":material/folder_open:", url_path="library")

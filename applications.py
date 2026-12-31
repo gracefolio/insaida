@@ -109,7 +109,7 @@ class Applications:
             problems.append(f"승인 기한인 {day_text(deadline.date())} {hour}시가 지났어요.")
         if v.get("hired") and v["start"] < (usable := add_months(v["hired"], trial)):
             problems.append(f"수습 기간에는 재택근무를 쓸 수 없어요. {day_text(usable)}부터 가능해요.")
-        return Draft(self._message("팀장님", "재택근무 신청", [("날짜", day_text(v["start"])), ("할 일", v["memo"] or "[할 일]")]),
+        return Draft(self._message("팀장님", "재택근무 신청", [("날짜", day_text(v["start"])), ("사유", v["memo"] or "[사유]")]),
                      [rule], problems, [f"{day_text(deadline.date())} {hour}시까지 팀장 승인을 받으세요.",
                                         f"재택근무는 주 {weekly}회까지 가능해요."])
 
