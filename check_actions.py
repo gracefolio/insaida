@@ -9,6 +9,7 @@ from datetime import date, datetime, time
 import applications as a
 from planner import KST, Planner, add_months, full_months, to_calendar
 from regulations import load_regulations
+from workdays import Workdays
 
 sys.stdout.reconfigure(encoding="utf-8")
 regulations = load_regulations()
@@ -92,6 +93,20 @@ check("경조사 네 가지", forms.family_events() == {"본인 결혼": (5, 300
       "본인 또는 배우자의 부모 사망": (5, 300_000), "본인의 조부모 사망": (3, 100_000)})
 check("연차: 금요일부터 월요일은 2일", "연차 2일" in write(a.LEAVE, unit="하루", start=date(2027, 1, 8), end=date(2027, 1, 11)).text)
 check("반차: 4시간", "오전 반차(4시간)" in write(a.LEAVE, unit="오전 반차", start=date(2027, 1, 8)).text)
+# 공휴일. 제23조(휴일)
+off = Workdays(planner.calculator)
+check("2027년 평일 휴일이 월력요항과 같음", [f"{d:%m%d}" for d, _ in off.holidays_between(date(2027, 1, 1), date(2027, 12, 31))] ==
+      ["0101", "0208", "0209", "0301", "0503", "0505", "0513", "0719", "0816", "0914", "0915", "0916", "1004", "1011", "1015", "1227"])
+check("창립기념일은 쉬는 날", off.off(date(2027, 10, 15)) == "회사 창립기념일")
+check("12월 31일 다음으로 일하는 날은 1월 4일", off.after(date(2026, 12, 31), 1) == date(2027, 1, 4))
+check("연차: 추석이 낀 주는 2일", "연차 2일" in write(a.LEAVE, unit="하루", start=date(2027, 9, 13), end=date(2027, 9, 17)).text)
+check("연차: 뺀 공휴일 이름을 알려줌", "추석" in write(a.LEAVE, unit="하루", start=date(2027, 9, 13), end=date(2027, 9, 17)).notes[0])
+check("여름휴가: 광복절 대체공휴일이 끼면 6일을 골라도 5일",
+      not write(a.SUMMER, start=date(2027, 8, 13), end=date(2027, 8, 20)).problems)
+check("재택: 공휴일이면 알림", "삼일절" in write(a.REMOTE, start=date(2027, 3, 1), memo="").problems[0])
+check("출장: 정산 기한은 설 연휴를 빼고 셈",
+      "2027년 2월 16일" in write(a.TRIP, rank="대리", start=date(2027, 2, 4), end=date(2027, 2, 5), place="", memo="").notes[0])
+
 check("지난 날짜는 알림", "지난 날짜" in write(a.LEAVE, unit="하루", start=date(2027, 1, 1), end=date(2027, 1, 1)).problems[0])
 check("상담 버튼과 이어진 조항이 모두 실제로 있음", set(a.BY_ARTICLE) <= {x.title for r in regulations for x in r.articles})
 

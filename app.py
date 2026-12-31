@@ -5,7 +5,6 @@
 
 import json
 from datetime import date, timedelta
-from itertools import groupby
 from pathlib import Path
 
 import streamlit as st
@@ -14,8 +13,10 @@ import applications
 import records
 from chatbot import ANSWERED, ASK, NOT_FOUND
 from contacts import CONTACTS, draft
+from calculator import Calculator
 from news import NEWS
 from planner import Planner, add_months, full_months, now, to_calendar
+from workdays import Workdays
 from regulations import load_regulations
 from service import QUICK_QUESTIONS, ask, plain, rate
 
@@ -288,15 +289,24 @@ def show_plan():
     if leave := planner.leave(served):
         st.markdown(leave.answer)
         st.caption("입사일을 기준으로 계산했어요. 연차를 회계연도 기준으로 주는지는 규정에 없어요. "
-                   "이미 쓴 연차는 알 수 없으니 담당자에게 확인하세요.")
+                   "이미 쓴 연차는 알 수 없으니 담당자에게 확인하세요. "
+                   "쉬는 날은 제23조(휴일)를 따르고, 새로 정해지는 임시공휴일은 빠질 수 있어요.")
     st.download_button("캘린더 파일로 저장", to_calendar(events, now()), file_name="인사이다_일정.ics", mime="text/calendar",
                        icon=":material/calendar_add_on:", on_click="ignore",
                        help="휴대폰이나 구글 캘린더에서 열면 일정이 추가돼요.")
 
     # 이미 시작한 일정은 이번 달에 보여준다
+    workdays, until, months = Workdays(planner.calculator), add_months(today, 12), {}
+    for event in events:
+        months.setdefault(max(event.start, today).replace(day=1), ([], []))[0].append(event)
+    for day, name in workdays.holidays_between(today, until):
+        months.setdefault(day.replace(day=1), ([], []))[1].append(f"{day.day}일({'월화수목금'[day.weekday()]}) {name}")
+    show_rules([workdays.rule], "holiday")
     number = 0
-    for (year, month), group in groupby(events, key=lambda e: max((e.start.year, e.start.month), (today.year, today.month))):
-        st.subheader(f"{year}년 {month}월")
+    for month, (group, days_off) in sorted(months.items()):
+        st.subheader(f"{month.year}년 {month.month}월")
+        if days_off:
+            st.caption("평일에 쉬는 날: " + ", ".join(days_off))
         for event in group:
             with st.container(key=f"event_{number}", gap="small"):
                 when, what = st.columns([1, 3.4], gap="medium")
@@ -312,9 +322,8 @@ def show_plan():
 # ── 신청 초안 ────────────────────────────────────────────────────────
 
 def next_workday():
-    """내일부터 가장 가까운 평일"""
-    day = now().date() + timedelta(days=1)
-    return day + timedelta(days=max(7 - day.weekday(), 0) if day.weekday() > 4 else 0)
+    """오늘 다음으로 일하는 날. 주말과 공휴일은 건너뛴다."""
+    return Workdays(Calculator(load_regulations())).after(now().date(), 1)
 
 
 def pick_day(label, key, default, **options):

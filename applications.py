@@ -10,6 +10,7 @@ from datetime import datetime, time, timedelta
 from calculator import MONEY, Calculator, RuleFormatError, find, to_won, won
 from contacts import CONTACTS
 from planner import KST, add_months
+from workdays import Workdays
 
 LEAVE, REMOTE, TRIP, SUMMER, SHIFT, PARENTAL, FAMILY_EVENT = KINDS = (
     "연차·반차", "재택근무", "국내 출장", "여름휴가", "시차출퇴근", "육아휴직", "경조사")
@@ -29,10 +30,6 @@ def period_text(start, end):
     return day_text(start) if start == end else f"{day_text(start)} ~ {day_text(end)}"
 
 
-def weekdays(start, end):
-    return sum((start + timedelta(days=i)).weekday() < 5 for i in range((end - start).days + 1))
-
-
 @dataclass
 class Draft:
     text: str = ""
@@ -45,9 +42,19 @@ class Draft:
 class Applications:
     def __init__(self, regulations):
         self.calculator = Calculator(regulations)
+        self.workdays = Workdays(self.calculator)
 
     def rule(self, title):
         return self.calculator.article(title)
+
+    def _day_off(self, day):
+        reason = self.workdays.off(day)
+        return [f"쉬는 날이에요({reason})."] if reason else []
+
+    def _counted(self, start, end):
+        """일수를 센 기준. 빠진 공휴일이 있으면 이름을 알려준다."""
+        names = self.workdays.names(start, end)
+        return [f"{names}은 휴일이라 일수에서 뺐어요." if names else "주말과 공휴일은 빼고 세었어요."] if end > start else []
 
     def ranks(self):
         table = find(r"1박당 숙박비 한도는 (.+?)이다", self.rule("국내 출장비").text)
@@ -84,13 +91,13 @@ class Applications:
         leave, half = self.rule("연차"), self.rule("반차와 휴게")
         hours = int(find(r"연차는 (\d+)시간 단위의 반차", half.text))
         if v["unit"] == "하루":
-            days = weekdays(v["start"], v["end"])
-            when, amount, articles = period_text(v["start"], v["end"]), f"연차 {days}일", [leave]
-            problems = [] if days else ["고른 날짜가 모두 주말이에요."]
-            notes = ["일수는 평일만 세었어요. 공휴일이 끼어 있으면 직접 빼 주세요."]
+            days = self.workdays.count(v["start"], v["end"])
+            when, amount, articles = period_text(v["start"], v["end"]), f"연차 {days}일", [leave, self.workdays.rule]
+            problems = [] if days else ["고른 날짜가 모두 쉬는 날이에요."]
+            notes = self._counted(v["start"], v["end"])
         else:
             when, amount, articles = day_text(v["start"]), f"{v['unit']}({hours}시간)", [half, leave]
-            problems = ["주말이에요."] if v["start"].weekday() > 4 else []
+            problems = self._day_off(v["start"])
             notes = ["휴게 없이 퇴근하려면 근태 시스템에서 '휴게 미사용'을 직접 신청하세요."]
         notes.append("신청 기한은 규정에 없어요. 남은 연차는 담당자에게 확인하세요.")
         return Draft(self._message("팀장님", f"{amount.split('(')[0]} 신청", [("날짜", when), ("종류", amount)]),
@@ -102,9 +109,7 @@ class Applications:
         hour = int(find(r"전날 (\d+)시까지 팀장 승인", rule.text))
         trial = int(find(r"입사 후 (\d+)개월간의 수습 기간", rule.text))
         deadline = datetime.combine(v["start"] - timedelta(days=1), time(hour), KST)
-        problems = []
-        if v["start"].weekday() > 4:
-            problems.append("주말이에요.")
+        problems = self._day_off(v["start"])
         if now > deadline and v["start"] >= now.date():
             problems.append(f"승인 기한인 {day_text(deadline.date())} {hour}시가 지났어요.")
         if v.get("hired") and v["start"] < (usable := add_months(v["hired"], trial)):
@@ -124,22 +129,26 @@ class Applications:
                  ("목적", v["memo"] or "[출장 목적]"), ("예상 출장비", cost or "[직급을 고르면 계산돼요]")]
         settle = self.rule("출장 교통비와 정산")
         find(r"(KTX는 일반실만 인정)", settle.text)
-        return Draft(self._message("팀장님", "국내 출장 신청", lines), [self.rule("국내 출장비"), settle], [],
-                     [f"복귀 후 {find(r'복귀 후 (.+?) 이내', settle.text)} 이내에 영수증을 제출하세요.",
-                      "KTX는 일반실만 인정돼요."], result.steps)
+        limit = int(find(r"복귀 후 (\d+)영업일 이내", settle.text))
+        notes = [f"영수증은 {day_text(self.workdays.after(v['end'], limit))}까지 제출하세요. 복귀 후 {limit}영업일 이내예요.",
+                 "KTX는 일반실만 인정돼요."]
+        if names := self.workdays.names(v["start"], v["end"]):
+            notes.insert(0, f"출장 기간에 휴일이 있어요: {names}")
+        return Draft(self._message("팀장님", "국내 출장 신청", lines), [self.rule("국내 출장비"), settle, self.workdays.rule],
+                     [], notes, result.steps)
 
     def _summer(self, v, now):
         rule, (first, last) = self.rule("여름휴가"), self.summer_months()
-        limit, days = int(find(r"유급 (\d+)일", rule.text)), weekdays(v["start"], v["end"])
+        limit, days = int(find(r"유급 (\d+)일", rule.text)), self.workdays.count(v["start"], v["end"])
         problems = []
         if v["start"].year != v["end"].year or not (first <= v["start"].month and v["end"].month <= last):
             problems.append(f"여름휴가는 {first}월부터 {last}월 사이에 쓸 수 있어요.")
         if days > limit:
-            problems.append(f"평일 {days}일을 골랐어요. 여름휴가는 {limit}일까지예요.")
+            problems.append(f"일하는 날 {days}일을 골랐어요. 여름휴가는 {limit}일까지예요.")
         if not days:
-            problems.append("고른 날짜가 모두 주말이에요.")
+            problems.append("고른 날짜가 모두 쉬는 날이에요.")
         return Draft(self._message("팀장님", "여름휴가 신청", [("기간", period_text(v["start"], v["end"])), ("일수", f"{days}일")]),
-                     [rule], problems, ["일수는 평일만 세었어요. 공휴일이 끼어 있으면 직접 빼 주세요.",
+                     [rule, self.workdays.rule], problems, [*self._counted(v["start"], v["end"]),
                                         "연차와 별도이고 나누어 쓸 수 있어요.", "신청 기한은 규정에 없어요."])
 
     def _shift(self, v, now):
